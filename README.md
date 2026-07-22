@@ -127,21 +127,27 @@ python run_fewshot_calibration.py
 
 ### 已跑结果（CSP+SVM，5 seeds，九人平均）
 
-| 校准试次 n | 测试准确率 |
-|------------|------------|
-| 0（LOSO） | **38.6% ± 9.5%** |
-| 5 | 39.5% ± 9.5% |
-| 10 | 40.4% ± 10.5% |
-| 20 | 42.1% ± 12.3% |
-| 40 | **44.1% ± 13.1%** |
+| 校准试次 n | 朴素拼接 | **EA + 目标加权（推荐）** |
+|------------|----------|---------------------------|
+| 0（LOSO） | 38.6% | 38.6% |
+| 5 | 39.5% | 44.0% |
+| 10 | 40.4% | 47.1% |
+| 20 | 42.1% | 50.5% |
+| **40** | 44.1% | **53.9%** |
 
-**要点：** 朴素「源域 + n 条目标试次」有缓慢提升，但远未回到被试内 70%+；A09 等受益明显，A04/A06 几乎不动。说明跨人少样本校准是真实痛点，值得继续做域适应，而非重复被试内刷分。
+**v2 提升：** 加入 Euclidean Alignment + 目标试次加权后，n=40 平均从 44.1% → **53.9%**（相对零校准 +15pp）。A03/A08/A09 等可回到 **70%+**；A04/A06 仍难但有改善。
+
+```bash
+python run_fewshot_calibration_v2.py   # EA + 加权（推荐）
+python run_fewshot_calibration.py      # 朴素基线
+```
+
+详见 [`docs/FEWSHOT_V2_RESULTS.md`](docs/FEWSHOT_V2_RESULTS.md) · 曲线 `outputs/experiments/fewshot_calibration_v2/`
 
 | 项目 | 说明 |
 |------|------|
 | 协议 | Source=其余 8 人；Target 50% 校准池 / 50% 固定测试集 |
 | 教授摘要 | [`docs/PROFESSOR_SUMMARY_fewshot_calibration.md`](docs/PROFESSOR_SUMMARY_fewshot_calibration.md) |
-| 曲线图 | `outputs/experiments/fewshot_calibration/fewshot_calibration_curves.png` |
 
 ---
 
