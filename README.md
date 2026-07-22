@@ -30,7 +30,8 @@
 | **推理平台** | Universal 智能路由，holdout 平均 **76.8%**（7/9 人 ≥70%） |
 | **实验设计** | 432 组配置网格（频段 × 时间窗 × CAR × 方法），泄漏安全 5 折 CV |
 | **跨受试者** | 迁移学习 & LOSO，单模型跨人约 **39%** |
-| **信号诊断** | ERD/ERS + t-SNE，确认 A04/A06 BCI 失读（~50% 上限） |
+| **少样本校准（延伸）** | 校准曲线 n=0/5/10/20/40：量化「加多少目标试次能从跨人 baseline 爬起来」 |
+| **信号诊断** | ERD/ERS + t-SNE；A04/A06 为难被试（对照文献，非本 pipeline 独有） |
 | **工程落地** | Streamlit 网页、Pygame 小球游戏、FastAPI 本地 API |
 
 ---
@@ -62,7 +63,7 @@
 | A09 | CSP+SVM | 7–35 Hz, 0.5–2.5 s + CAR | 76.0% |
 | **平均** | | | **72.7%** |
 
-† A04/A06：BCI 失读，信号层面不可分，调参无法突破 ~50%。
+† A04/A06：已知难被试（文献中亦偏低；竞赛冠军 A04≈61%、A06≈45%）。本仓库被试内约 50%，说明很难，但并非「完全不可分」；领域在做迁移/少样本校准等，尚未被彻底攻克。
 
 ---
 
@@ -111,7 +112,36 @@ Streamlit / Pygame 中选 **UNIVERSAL** 即可。
 | A09 | A09 | CSP+SVM | **70.7%** | ✅ |
 | **平均** | | | **76.8%** | **7/9** |
 
-† A04/A06 为生理层面的 BCI 失读上限。对比：真·跨人单模型（LOSO）仅约 **39%**。
+† A04/A06：已知难被试（对照文献）；平台 holdout 仍偏低。对比：真·跨人单模型（LOSO）仅约 **39%**。
+
+---
+
+## 延伸实验：少样本校准曲线
+
+**科学问题：** 零校准跨人约 39%。目标受试者只给 n=0/5/10/20/40 个试次做校准，测试准确率如何变化？
+
+```bash
+python run_fewshot_calibration.py
+# 结果: outputs/experiments/fewshot_calibration/
+```
+
+### 已跑结果（CSP+SVM，5 seeds，九人平均）
+
+| 校准试次 n | 测试准确率 |
+|------------|------------|
+| 0（LOSO） | **38.6% ± 9.5%** |
+| 5 | 39.5% ± 9.5% |
+| 10 | 40.4% ± 10.5% |
+| 20 | 42.1% ± 12.3% |
+| 40 | **44.1% ± 13.1%** |
+
+**要点：** 朴素「源域 + n 条目标试次」有缓慢提升，但远未回到被试内 70%+；A09 等受益明显，A04/A06 几乎不动。说明跨人少样本校准是真实痛点，值得继续做域适应，而非重复被试内刷分。
+
+| 项目 | 说明 |
+|------|------|
+| 协议 | Source=其余 8 人；Target 50% 校准池 / 50% 固定测试集 |
+| 教授摘要 | [`docs/PROFESSOR_SUMMARY_fewshot_calibration.md`](docs/PROFESSOR_SUMMARY_fewshot_calibration.md) |
+| 曲线图 | `outputs/experiments/fewshot_calibration/fewshot_calibration_curves.png` |
 
 ---
 
@@ -185,6 +215,7 @@ python demo/run_demo.py --api --subject A09
 | `run_experiments_fast.py` | 432 组网格搜索 |
 | `run_eegnet_comparison.py` | **EEGNet vs CSP/FBCSP 对比** |
 | `run_transfer_learning.py` | 跨受试者迁移学习 |
+| `run_fewshot_calibration.py` | **少样本校准曲线**（n=0/5/10/20/40） |
 | `run_mi_signal_analysis.py` | ERD/ERS + t-SNE 诊断 |
 | `run_build_universal_model.py` | 构建 Universal 路由包 |
 | `generate_experiment_report.py` | 生成汇总报告 |
@@ -219,7 +250,7 @@ python demo/run_demo.py --api --subject A09
 ## 简历描述（可直接复制）
 
 - 基于 BCI Competition IV 2a，实现运动想象四分类全流程；**初采用 EEGNet（PyTorch）**，经 5 折 CV 对比后改用 **CSP/FBCSP + SVM/LDA**，九人平均 CV 由 65.6% 提升至 **72.7%**，Universal 平台 holdout **76.8%**。
-- 完成 432 组网格搜索、EEGNet 深度基线、跨受试者迁移与 ERD/ERS 诊断，排除数据泄漏并确认 BCI 失读受试者上限。
+- 完成 432 组网格搜索、EEGNet 深度基线、跨受试者迁移与 ERD/ERS 诊断；对 A04/A06 做文献对照（已知难被试），并延伸 **少样本校准曲线**（n=0/5/10/20/40）量化跨人恢复速度。
 - 开发 Streamlit / Pygame / FastAPI 推理平台，支持 GDF 回放、Universal 受试者自动路由与模型热加载。
 
 ---
