@@ -125,24 +125,24 @@ python run_fewshot_calibration.py
 # 结果: outputs/experiments/fewshot_calibration/
 ```
 
-### 已跑结果（CSP+SVM，5 seeds，九人平均）
+### 已跑结果（九人平均测试准确率）
 
-| 校准试次 n | 朴素拼接 | **EA + 目标加权（推荐）** |
-|------------|----------|---------------------------|
-| 0（LOSO） | 38.6% | 38.6% |
-| 5 | 39.5% | 44.0% |
-| 10 | 40.4% | 47.1% |
-| 20 | 42.1% | 50.5% |
-| **40** | 44.1% | **53.9%** |
+| 校准试次 n | 朴素 v1 | EA+加权 v2 | **投票融合 v3b（推荐）** |
+|------------|---------|------------|---------------------------|
+| 0（LOSO） | 38.6% | 38.6% | **40.8%** |
+| 20 | 42.1% | 50.5% | **53.1%** |
+| **40** | 44.1% | 53.9% | **57.3%** |
+| 80 | — | — | **60.2%** |
 
-**v2 提升：** 加入 Euclidean Alignment + 目标试次加权后，n=40 平均从 44.1% → **53.9%**（相对零校准 +15pp）。A03/A08/A09 等可回到 **70%+**；A04/A06 仍难但有改善。
+**结论：** 跨人零校准不可用（~39%）；40 试次校准后平均 **57%**，其中 A01/A03/A08/A09 可达 **72–76%**（4/9 ≥70%）。Demo 仍用每人专用模型（平台 76.8%）。
 
 ```bash
-python run_fewshot_calibration_v2.py   # EA + 加权（推荐）
+python run_fewshot_calibration_v3b.py  # 投票融合（推荐）
+python run_fewshot_calibration_v2.py   # EA + 加权
 python run_fewshot_calibration.py      # 朴素基线
 ```
 
-详见 [`docs/FEWSHOT_V2_RESULTS.md`](docs/FEWSHOT_V2_RESULTS.md) · 曲线 `outputs/experiments/fewshot_calibration_v2/`
+详见 [`docs/FEWSHOT_V2_RESULTS.md`](docs/FEWSHOT_V2_RESULTS.md) · 曲线 `outputs/experiments/fewshot_calibration_v3b/`
 
 | 项目 | 说明 |
 |------|------|
